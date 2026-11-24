@@ -8,6 +8,9 @@ Version 2.12.0 (unreleased)
   Patch by Michael Greenberg.
 * Bugfix: Show loop counts such as 20000 as-is instead of reporting them
   as powers of ten (``10^4``).
+* Bugfix: ``pyperf system`` no longer prints systemctl's "Unit
+  irqbalance.service could not be found." message when irqbalance isn't
+  installed. Patch by Michael Greenberg.
 
 Version 2.11.0 (2026-11-08)
 ---------------------------
