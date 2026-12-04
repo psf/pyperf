@@ -69,14 +69,10 @@ def bench_process_windows(args, kw):
             # Child already exited before we could attach to it
             child = None
 
+        # TODO: use the peak RSS API of the upcoming psutil release
+        # (https://github.com/giampaolo/psutil/pull/2737) instead of
+        # polling, once pyperf can require that psutil version.
         peak_rss = 0
-        if child is not None:
-            # Sample once immediately: a short-lived child may exit
-            # before the first sleep elapses.
-            try:
-                peak_rss = max(peak_rss, child.memory_info().rss)
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
-                child = None
         while child is not None and proc.poll() is None:
             try:
                 peak_rss = max(peak_rss, child.memory_info().rss)
