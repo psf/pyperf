@@ -692,6 +692,23 @@ Runner class
 
       Return the :attr:`args` attribute.
 
+   .. method:: is_worker()
+
+      Return ``True`` in a benchmark worker process, or ``False`` in the
+      main process. Parse command line arguments if they have not been parsed
+      yet.
+
+      Worker processes re-execute the benchmark script and may skip benchmarks,
+      returning ``None``. Run all benchmarks in both the main process and
+      workers, and use this method to guard code that processes their results::
+
+         runner = pyperf.Runner()
+         benchmarks = [runner.bench_func("first", first_func),
+                       runner.bench_func("second", second_func)]
+         if not runner.is_worker():
+             suite = pyperf.BenchmarkSuite(benchmarks)
+             suite.dump("benchmarks.json")
+
    Attributes:
 
    .. attribute:: args
@@ -758,6 +775,10 @@ CPU metadata:
 * ``cpu_freq``: Frequency of CPUs
 * ``cpu_machine``: CPU machine
 * ``cpu_model_name``: CPU model name
+* ``cpu_quota``: if set, the Linux cgroup CPU bandwidth limit of the process,
+  as a number of CPUs (ex: ``2 CPUs`` for ``docker run --cpus=2``). The
+  process can use that much CPU time per period, even if ``cpu_count`` is
+  larger.
 * ``cpu_temp``: Temperature of CPUs
 
 System metadata:

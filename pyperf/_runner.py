@@ -190,6 +190,13 @@ class Runner:
                             type=strictly_positive)
         parser.add_argument('--worker', action='store_true',
                             help='Worker process, run the benchmark.')
+        parser.add_argument('--in-process', action='store_true',
+                            dest='in_process',
+                            help='Run benchmark in the current process '
+                                 'without spawning worker subprocesses. '
+                                 'Only used for environments that '
+                                 'do not support subprocesses, '
+                                 'like WebAssembly.')
         parser.add_argument('--worker-task', type=positive_or_nul, metavar='TASK_ID',
                             help='Identifier of the worker task: '
                                  'only execute the benchmark function TASK_ID')
@@ -392,6 +399,10 @@ class Runner:
         self._set_args(args)
         return args
 
+    def is_worker(self):
+        """Return whether this process is a benchmark worker."""
+        return self.parse_args().worker
+
     def _cpu_affinity(self):
         cpus = self.args.affinity
         if not cpus:
@@ -465,6 +476,8 @@ class Runner:
         try:
             if args.worker:
                 bench = self._worker(task)
+            elif args.in_process:
+                bench = self._in_process(task)
             elif args.compare_to:
                 self._compare_to()
                 bench = None
@@ -688,6 +701,20 @@ class Runner:
         self._display_result(bench)
         return bench
 
+    def _in_process(self, task):
+        from pyperf._inprocess_manager import InProcessManager
+
+        self._cpu_affinity()
+        self._process_priority()
+
+        if self.args.verbose and self._worker_task > 0:
+            print()
+        bench = InProcessManager(self, task).create_bench()
+        if not self.args.quiet:
+            print()
+        self._display_result(bench)
+        return bench
+
     def _compare_to(self):
         # Use lazy import to limit imports on 'import pyperf'
         from pyperf._compare import timeit_compare_benchs
@@ -738,6 +765,10 @@ class Runner:
         timeit_compare_benchs(name_ref, benchs[0], name_changed, benchs[1], args)
 
     def bench_command(self, name, command):
+        if self.parse_args().in_process:
+            raise ValueError("bench_command() cannot be used with "
+                             "--in-process")
+
         if not self._check_worker_task():
             return None
 

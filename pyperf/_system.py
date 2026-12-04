@@ -2,6 +2,7 @@ import errno
 import os.path
 import platform
 import re
+import stat
 import struct
 import subprocess
 import sys
@@ -437,7 +438,6 @@ class LinuxScheduler(Operation):
     def __init__(self, system):
         super().__init__('Linux scheduler', system)
         self.ncpu = None
-        self.linux_version = None
 
     def show(self):
         self.ncpu = get_logical_cpu_count()
@@ -445,21 +445,8 @@ class LinuxScheduler(Operation):
             self.error("Unable to get the number of CPUs")
             return
 
-        release = os.uname()[2]
-        try:
-            version_txt = release.split('-', 1)[0]
-            self.linux_version = tuple(map(int, version_txt.split('.')))
-        except ValueError:
-            self.error("Failed to get the Linux version: release=%r" % release)
-            return
-
-        # isolcpus= parameter existed prior to 2.6.12-rc2 (2005)
-        # which is first commit of the Linux git repository
         self.check_isolcpus()
-
-        # Commit 3fbfbf7a3b66ec424042d909f14ba2ddf4372ea8 added rcu_nocbs
-        if self.linux_version >= (3, 8):
-            self.check_rcu_nocbs()
+        self.check_rcu_nocbs()
 
     def check_isolcpus(self):
         isolated = get_isolated_cpus()
@@ -822,6 +809,13 @@ class IRQAffinity(Operation):
         path = self.irq_affinity_path % irq
         mask = format_cpus_as_mask(cpus)
         try:
+            # The kernel makes smp_affinity read-only for an IRQ whose
+            # affinity can't be set, such as the cascade IRQ 2 or a
+            # kernel-managed IRQ. Since Linux 6.12, writing to it fails
+            # with EPERM rather than EIO, which looks like a permission
+            # error and would stop the loop over IRQs. Skip it instead.
+            if not os.stat(path).st_mode & stat.S_IWUSR:
+                return False
             write_text(path, mask)
             return True
         except OSError as exc:
