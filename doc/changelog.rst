@@ -6,6 +6,12 @@ Version 2.12.0 (unreleased)
 
 * Bugfix: Remove the Linux version check, which was broken and no longer needed.
   Patch by Michael Greenberg.
+* Feature: Add Windows memory tracking support for command benchmarks.
+  The peak RSS of the child process is now sampled with psutil, so
+  ``pyperf command --track-memory`` works on Windows.
+* Bugfix: Fix ``test_command`` failure on Windows due to worker process exit code 1
+  when memory tracking was attempted.
+  Patch by Vedant Bhayani.
 
 Version 2.11.0 (2026-11-08)
 ---------------------------
