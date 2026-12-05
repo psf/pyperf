@@ -68,6 +68,49 @@ class CLIError(Exception):
     pass
 
 
+def _has_script_file():
+    if not sys.argv or sys.argv[0] in ('', '-c', '-'):
+        return False
+    main_mod = sys.modules.get('__main__')
+    return bool(getattr(main_mod, '__file__', None))
+
+
+def _normalize_timeit_stmts(stmts):
+    if isinstance(stmts, str):
+        stmts = (stmts,)
+    result = []
+    for stmt in stmts:
+        if not isinstance(stmt, str):
+            return None
+        stmt = stmt.rstrip()
+        if stmt:
+            result.append(stmt)
+    return result
+
+
+def _make_timeit_cmdline_args(name, stmt, setup, teardown, inner_loops, duplicate):
+    stmt_list = _normalize_timeit_stmts(stmt)
+    setup_list = _normalize_timeit_stmts(setup)
+    teardown_list = _normalize_timeit_stmts(teardown)
+    if stmt_list is None or setup_list is None or teardown_list is None:
+        return None
+
+    def add_cmdline_args(cmd, args):
+        cmd.append('--name=' + name.strip())
+        if inner_loops:
+            cmd.extend(('--inner-loops', str(inner_loops)))
+        for s in setup_list:
+            cmd.append('--setup=' + s)
+        for t in teardown_list:
+            cmd.append('--teardown=' + t)
+        if duplicate:
+            cmd.extend(('--duplicate', str(duplicate)))
+        cmd.append('--')
+        cmd.extend(stmt_list)
+
+    return add_cmdline_args
+
+
 class Runner:
     _created = set()
 
@@ -135,8 +178,12 @@ class Runner:
         # ('-m', 'pyperf', 'timeit').
         if program_args:
             self._program_args = program_args
-        else:
+        elif _has_script_file():
             self._program_args = (sys.argv[0],)
+        else:
+            self._program_args = None
+        self._worker_task_override = None
+        self._delegated_metadata = None
         self._show_name = show_name
 
         if _argparser is not None:
@@ -646,6 +693,47 @@ class Runner:
 
         # Use lazy import to limit imports on 'import pyperf'
         from pyperf._timeit import bench_timeit
+
+        if (self._program_args is None
+                and not self.args.worker
+                and not self.args.in_process):
+            if globals is not None:
+                raise RuntimeError(
+                    "Runner.timeit(..., globals=...) cannot spawn worker "
+                    "subprocesses without a script file (e.g. from an "
+                    "interactive REPL or 'python -c'); run from a script "
+                    "file or pass '--in-process'"
+                )
+            add_cmdline_args = _make_timeit_cmdline_args(
+                name, stmt, setup, teardown, inner_loops, duplicate)
+            if add_cmdline_args is not None:
+                extra_metadata = dict(self.metadata)
+                if metadata:
+                    extra_metadata.update(metadata)
+                extra_metadata.pop('name', None)
+
+                old_program_args = self._program_args
+                old_add_cmdline_args = self._add_cmdline_args
+                old_worker_task_override = self._worker_task_override
+                old_delegated_metadata = self._delegated_metadata
+                self._program_args = ('-m', 'pyperf', 'timeit')
+                self._add_cmdline_args = add_cmdline_args
+                self._worker_task_override = 0
+                self._delegated_metadata = extra_metadata or None
+                try:
+                    return bench_timeit(self, name, stmt,
+                                        setup=setup,
+                                        teardown=teardown,
+                                        inner_loops=inner_loops,
+                                        duplicate=duplicate,
+                                        func_metadata=metadata,
+                                        globals=globals)
+                finally:
+                    self._program_args = old_program_args
+                    self._add_cmdline_args = old_add_cmdline_args
+                    self._worker_task_override = old_worker_task_override
+                    self._delegated_metadata = old_delegated_metadata
+
         return bench_timeit(self, name, stmt,
                             setup=setup,
                             teardown=teardown,
@@ -696,6 +784,8 @@ class Runner:
         if self.args.verbose and self._worker_task > 0:
             print()
         bench = Manager(self).create_bench()
+        if self._delegated_metadata:
+            bench.update_metadata(self._delegated_metadata)
         if not self.args.quiet:
             print()
         self._display_result(bench)
@@ -741,6 +831,8 @@ class Runner:
                 print(name, end=': ')
 
             bench = Manager(self, python=python).create_bench()
+            if self._delegated_metadata:
+                bench.update_metadata(self._delegated_metadata)
             benchs.append(bench)
 
             if multiline:
