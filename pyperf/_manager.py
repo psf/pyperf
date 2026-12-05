@@ -41,10 +41,22 @@ class Manager:
     def worker_cmd(self, calibrate_loops, calibrate_warmups, wpipe):
         args = self.args
 
+        if not self.runner._program_args:
+            raise RuntimeError(
+                "cannot spawn worker subprocesses without a script file "
+                "(e.g. from an interactive REPL or 'python -c'); "
+                "run from a script file, pass '--in-process', or pass "
+                "program_args to Runner()"
+            )
+
+        worker_task = getattr(self.runner, '_worker_task_override', None)
+        if worker_task is None:
+            worker_task = self.runner._worker_task
+
         cmd = [self.python]
         cmd.extend(self.runner._program_args)
         cmd.extend(('--worker', '--pipe', str(wpipe),
-                    '--worker-task=%s' % self.runner._worker_task,
+                    '--worker-task=%s' % worker_task,
                     '--values', str(args.values),
                     '--min-time', str(args.min_time)))
         if calibrate_loops == 1:
