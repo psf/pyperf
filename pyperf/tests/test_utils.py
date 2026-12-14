@@ -40,6 +40,15 @@ class TestStatistics(unittest.TestCase):
         self.assertTrue(significant)
         self.assertEqual(tscore2, -tscore)
 
+    def test_is_significant_unequal_sample_sizes(self):
+        sample1 = (1, 2, 3)
+        sample2 = (6, 7, 8, 9, 10)
+        # Pooled variance is (2 + 10) / 6 = 2.
+        significant, score = utils.is_significant(sample1, sample2)
+        self.assertTrue(significant)
+        self.assertAlmostEqual(score, -5.809475019311126)
+        self.assertEqual(utils.tscore(sample2, sample1), -score)
+
     def test_is_significant_FIXME(self):
         # FIXME: _TScore() division by zero: error=0
         # n = 100
