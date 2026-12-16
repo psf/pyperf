@@ -6,6 +6,8 @@ Version 2.12.0 (unreleased)
 
 * Bugfix: Remove the Linux version check, which was broken and no longer needed.
   Patch by Michael Greenberg.
+* Bugfix: Show loop counts such as 20000 as-is instead of reporting them
+  as powers of ten (``10^4``).
 
 Version 2.11.0 (2026-11-08)
 ---------------------------

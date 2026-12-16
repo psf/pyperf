@@ -127,6 +127,8 @@ class TestUtils(unittest.TestCase):
                          '10^4 units')
         self.assertEqual(format_number(10 ** 4 + 1, 'unit'),
                          '10001 units')
+        self.assertEqual(format_number(2 * 10 ** 4, 'loop'),
+                         '20000 loops')
         self.assertEqual(format_number(33 * 10 ** 4, 'unit'),
                          '330000 units')
 
