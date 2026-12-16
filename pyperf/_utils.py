@@ -94,11 +94,10 @@ def tscore(sample1, sample2):
     Returns:
         The t-test score, as a float.
     """
-    if len(sample1) != len(sample2):
-        raise ValueError("different number of values")
-    error = pooled_sample_variance(sample1, sample2) / len(sample1)
+    variance = pooled_sample_variance(sample1, sample2)
+    error = math.sqrt(variance * (1 / len(sample1) + 1 / len(sample2)))
     diff = statistics.mean(sample1) - statistics.mean(sample2)
-    return diff / math.sqrt(error * 2)
+    return diff / error
 
 
 def is_significant(sample1, sample2):

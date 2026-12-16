@@ -4,6 +4,8 @@ Changelog
 Version 2.12.0 (unreleased)
 ---------------------------
 
+* Bugfix: Use both sample sizes in the t-test for ``compare_to`` instead of
+  treating benchmarks with different numbers of values as significant.
 * Bugfix: Remove the Linux version check, which was broken and no longer needed.
   Patch by Michael Greenberg.
 * Bugfix: Show loop counts such as 20000 as-is instead of reporting them
