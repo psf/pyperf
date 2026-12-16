@@ -74,7 +74,7 @@ def format_number(number, unit=None, units=None):
             pow10 += 1
             if r:
                 break
-        if not r:
+        if not r and x == 1:
             number = '10^%s' % pow10
 
     if isinstance(number, int) and number > 8192:
