@@ -278,7 +278,7 @@ class CompareSuites:
                 result = results[0]
                 return result.norm_mean
 
-            self.all_results.sort(key=sort_key)
+            all_results.sort(key=sort_key)
 
         headers = ['Benchmark', self.all_results[0][0].ref.name]
         for item in self.all_results[0]:

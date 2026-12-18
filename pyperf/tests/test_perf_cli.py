@@ -406,6 +406,16 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
         """
         self.check_command(expected, 'compare_to', '--table', py36, py37)
 
+    def test_compare_to_table_by_speed_with_tags(self):
+        py36 = os.path.join(TESTDIR, 'mult_list_py36_tags.json')
+        py37 = os.path.join(TESTDIR, 'mult_list_py37_tags.json')
+        stdout = self.run_command('compare_to', '--table', '--group-by-speed',
+                                  py36, py37)
+
+        # The first tag ('bar') has the slower benchmark first in the input.
+        bar_table = stdout.split("Benchmarks with tag 'foo':")[0]
+        self.assertLess(bar_table.index('[1,2,3]*1000'), bar_table.index('[1,2]*1000'))
+
     def test_compare_to_cli_min_speed(self):
         py36 = os.path.join(TESTDIR, 'mult_list_py36.json')
         py37 = os.path.join(TESTDIR, 'mult_list_py37.json')
