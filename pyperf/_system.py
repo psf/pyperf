@@ -58,6 +58,7 @@ def get_output(cmd):
     try:
         proc = subprocess.Popen(cmd,
                                 stdout=subprocess.PIPE,
+                                stderr=subprocess.DEVNULL,
                                 universal_newlines=True)
     except OSError as exc:
         if exc.errno == errno.ENOENT:
@@ -651,6 +652,12 @@ class IRQAffinity(Operation):
     def read_irqbalance_systemctl(self):
         cmd = ('systemctl', 'status', 'irqbalance')
         exitcode, stdout = get_output(cmd)
+        if exitcode == 4 and not stdout:
+            # systemctl exits with status 4 and prints its error on stderr
+            # when there is no irqbalance unit. The service isn't
+            # installed, so there is nothing to show or change.
+            self.systemctl = True
+            return
         if not stdout:
             # systemctl is not installed? ignore errors
             self.systemctl = False
