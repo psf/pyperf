@@ -493,6 +493,15 @@ def format_checks(bench, lines=None, check_too_many_processes=False):
             warn("See https://bugzilla.redhat.com/show_bug.cgi?id=1378529")
             break
 
+    # Warn if the benchmark ran under a cgroup CPU quota
+    for run in bench._runs:
+        cpu_quota = run._metadata.get('cpu_quota')
+        if cpu_quota:
+            empty_line(lines)
+            lines.append("WARNING: the benchmark ran under a CPU quota (%s)"
+                         % cpu_quota)
+            break
+
     return lines
 
 

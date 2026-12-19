@@ -1,8 +1,30 @@
 import os.path
 import sys
 import unittest
+from unittest import mock
 
 from pyperf.tests import get_output
+
+
+class CPUQuotaTests(unittest.TestCase):
+    def show(self, quota):
+        from pyperf._system import CPUQuota
+
+        system = mock.Mock()
+        with mock.patch('pyperf._collect_metadata.get_cgroup_cpu_quota',
+                        return_value=quota):
+            CPUQuota(system).show()
+        return system
+
+    def test_no_quota(self):
+        system = self.show(None)
+        system.log_state.assert_not_called()
+        system.advice.assert_not_called()
+
+    def test_quota(self):
+        system = self.show(1.5)
+        system.log_state.assert_called_once_with('CPU quota: 1.5 CPUs')
+        system.advice.assert_called_once()
 
 
 class SystemTests(unittest.TestCase):

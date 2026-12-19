@@ -191,6 +191,8 @@ The :ref:`pyperf system command <system_cmd>` implements the following operation
 * "Power supply": check that the power cable is plugged. If the power cable is
   unplugged (a laptop running only on a battery), the CPU speed can change
   when the battery level becomes too low.
+* "CPU quota": show the Linux cgroup CPU bandwidth limit
+  (ex: ``docker run --cpus=2``). pyperf cannot change it.
 * "Turbo Boost (MSR)": use ``/dev/cpu/N/msr`` to read/write
   the Turbo Boost mode of Intel CPUs
 * "Turbo Boost (intel_pstate driver)": read from/write into

@@ -984,6 +984,25 @@ class PerfEvent(Operation):
             self.log_action("Max sample rate set to %s per second" % new_rate)
 
 
+class CPUQuota(Operation):
+    @staticmethod
+    def available():
+        return OS_LINUX
+
+    def __init__(self, system):
+        super().__init__('CPU quota', system)
+
+    def show(self):
+        from pyperf._collect_metadata import get_cgroup_cpu_quota
+
+        quota = get_cgroup_cpu_quota()
+        if quota is None:
+            return
+
+        self.log_state('%s CPUs' % format(quota, 'g'))
+        self.advice('Run the benchmark without a CPU quota')
+
+
 OPERATIONS = [
     # Generic operations
     PerfEvent,
@@ -992,6 +1011,7 @@ OPERATIONS = [
     CPUFrequency,
     IRQAffinity,
     PowerSupply,
+    CPUQuota,
 
     # Setting the CPU scaling governor resets no_turbo
     # and so must be set before Turbo Boost
