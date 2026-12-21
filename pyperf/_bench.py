@@ -603,11 +603,9 @@ class Benchmark:
                 if index <= max_index:
                     runs.append(old_runs[index])
         else:
-            runs = self._runs
-            max_index = len(runs) - 1
-            for index in reversed(only_runs):
-                if index <= max_index:
-                    del runs[index]
+            excluded = set(only_runs)
+            runs = [run for index, run in enumerate(self._runs)
+                    if index not in excluded]
         self._replace_runs(runs)
 
     def _remove_warmups(self):
