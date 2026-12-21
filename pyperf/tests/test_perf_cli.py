@@ -851,6 +851,20 @@ class TestConvert(BaseTestCase, unittest.TestCase):
         self.assertEqual(bench3.get_values(), (1.0, 2.0, 3.0, 5.0))
         self.assertEqual(bench4.get_values(), (1.0, 3.0, 5.0))
 
+    def test_exclude_runs_by_original_number(self):
+        bench = self.create_bench((1.0, 2.0, 3.0, 4.0, 5.0))
+        with tests.temporary_directory() as tmpdir:
+            filename = os.path.join(tmpdir, 'test.json')
+            bench.dump(filename)
+
+            for selection, expected in (('4,2', (1.0, 3.0, 5.0)),
+                                        ('2-3,3', (1.0, 4.0, 5.0))):
+                with self.subTest(selection=selection):
+                    stdout = self.run_command('convert', filename,
+                                              '--exclude-runs', selection, '--stdout')
+                    result = pyperf.Benchmark.loads(stdout)
+                    self.assertEqual(result.get_values(), expected)
+
 
 if __name__ == "__main__":
     unittest.main()
