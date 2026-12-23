@@ -1,6 +1,7 @@
 import collections
 import os.path
 import pstats
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -598,6 +599,110 @@ class TestRunner(unittest.TestCase):
         runner1 = self.create_runner([])   # noqa
         with self.assertRaises(RuntimeError):
             runner2 = pyperf.Runner()   # noqa
+
+    def test_no_script_file_sets_program_args_none(self):
+        for argv0 in ('', '-c', '-'):
+            with (
+                self.subTest(argv0=argv0),
+                mock.patch.object(sys, 'argv', [argv0]),
+            ):
+                runner = self.create_runner([])
+                self.assertIsNone(runner._program_args)
+
+        # Explicit program_args is preserved even without a script file
+        with mock.patch.object(sys, 'argv', ['']):
+            runner = self.create_runner([], program_args=('-m', 'custom'))
+            self.assertEqual(runner._program_args, ('-m', 'custom'))
+
+        # Missing __main__.__file__ also disables default script re-execution
+        fake_main = mock.Mock(spec=[])
+        with (
+            mock.patch.object(sys, 'argv', ['interactive']),
+            mock.patch.dict(sys.modules, {'__main__': fake_main}),
+        ):
+            runner = self.create_runner([])
+            self.assertIsNone(runner._program_args)
+
+    def test_timeit_in_python_c_and_repl(self):
+        with tests.temporary_directory() as tmpdir:
+            out_json = os.path.join(tmpdir, 'out.json')
+            code = textwrap.dedent('''
+                import pyperf
+                r = pyperf.Runner(values=2, processes=1, loops=1, warmups=0,
+                                  metadata={'runner_meta': 'yes'})
+                r.timeit('first', 'x = 1 + 1',
+                         setup='a = 1\\nb = 2',
+                         teardown='del a',
+                         inner_loops=2,
+                         duplicate=2,
+                         metadata={'bench_meta': 'ok'})
+                r.timeit('-neg', ['-x', '-1'],
+                         setup='-1; x = 1',
+                         teardown='-1')
+            ''')
+            result = tests.get_output([sys.executable, '-c', code, '--output', out_json])
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn('first: Mean +- std dev:', result.stdout)
+            self.assertIn('-neg: Mean +- std dev:', result.stdout)
+
+            suite = pyperf.BenchmarkSuite.load(out_json)
+            self.assertEqual(suite.get_benchmark_names(), ['first', '-neg'])
+            meta = suite.get_benchmark('first').get_metadata()
+            self.assertEqual(meta['runner_meta'], 'yes')
+            self.assertEqual(meta['bench_meta'], 'ok')
+            self.assertEqual(meta['inner_loops'], 4)
+            self.assertEqual(meta['timeit_duplicate'], 2)
+
+        # Piped stdin simulates REPL (sys.argv[0] == '') and 'python -' (sys.argv[0] == '-')
+        repl_code = (
+            "import pyperf\n"
+            "r = pyperf.Runner(values=2, processes=1, loops=1, warmups=0)\n"
+            "r.timeit('repl_one', '1 + 1')\n"
+            "r.timeit('repl_two', 'sorted(s, key=f)', "
+            "setup='f = lambda x: x; s = list(range(10))')\n"
+        )
+        for cmd in ([sys.executable], [sys.executable, '-']):
+            with self.subTest(cmd=cmd):
+                proc = subprocess.run(
+                    cmd, input=repl_code, capture_output=True, text=True,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                self.assertIn('repl_one: Mean +- std dev:', proc.stdout)
+                self.assertIn('repl_two: Mean +- std dev:', proc.stdout)
+
+    def test_no_script_file_errors_and_in_process(self):
+        # bench_func, bench_async_func, and timeit(globals=...) raise clear RuntimeError
+        # without --in-process when no script file exists
+        cases = [
+            "r.bench_func('f', lambda: 1 + 1)",
+            "async def f(): return 1\nr.bench_async_func('af', f)",
+            "r.timeit('g', 'x + 1', globals={'x': 1})",
+            # After a delegated timeit() call, _program_args must be restored to None
+            "r.timeit('ok', '1 + 1')\nr.bench_func('after', lambda: 1 + 1)",
+        ]
+        for snippet in cases:
+            with self.subTest(snippet=snippet):
+                code = (
+                    "import pyperf\n"
+                    "r = pyperf.Runner(values=2, processes=1, loops=1, warmups=0)\n"
+                    + snippet
+                )
+                proc = tests.get_output([sys.executable, '-c', code])
+                self.assertNotEqual(proc.returncode, 0)
+                self.assertIn('RuntimeError', proc.stderr)
+                self.assertIn('--in-process', proc.stderr)
+
+        # With --in-process, bench_func and timeit(globals=...) succeed in python -c
+        in_proc_code = textwrap.dedent('''
+            import pyperf
+            r = pyperf.Runner(values=2, processes=1, loops=1, warmups=0)
+            r.bench_func('f', lambda: 1 + 1)
+            r.timeit('g', 'x + 1', globals={'x': 1})
+        ''')
+        proc = tests.get_output([sys.executable, '-c', in_proc_code, '--in-process'])
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn('f: Mean +- std dev:', proc.stdout)
+        self.assertIn('g: Mean +- std dev:', proc.stdout)
 
 
 class TestRunnerCPUAffinity(unittest.TestCase):
