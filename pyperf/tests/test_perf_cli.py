@@ -197,6 +197,15 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
         self.assertEqual(stdout.rstrip(),
                          expected)
 
+    def test_compare_to_unequal_sample_sizes(self):
+        ref_result = self.create_bench((1.0, 2.0, 3.0))
+        changed_result = self.create_bench((1.0, 2.0, 3.0, 4.0, 5.0))
+
+        stdout = self.compare('compare_to', ref_result, changed_result)
+
+        expected = 'Benchmark hidden because not significant (1): bench'
+        self.assertEqual(stdout.rstrip(), expected)
+
     def test_compare_to_not_significant_verbose(self):
         ref_result = self.create_bench((1.0, 1.5, 2.0),
                                        metadata={'name': 'name'})
