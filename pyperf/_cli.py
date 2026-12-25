@@ -258,7 +258,7 @@ def format_stats(bench, lines):
         if isinstance(loops, int):
             loops = format_number(loops, 'outer-loop')
         else:
-            loops = '%.1f outer-loops (average)'
+            loops = f"{loops:.1f} outer-loops (average)"
 
         if isinstance(inner_loops, int):
             inner_loops = format_number(inner_loops, 'inner-loop')
