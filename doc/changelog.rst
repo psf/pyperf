@@ -4,6 +4,8 @@ Changelog
 Version 2.12.0 (unreleased)
 ---------------------------
 
+* Bugfix: Accept path-like objects such as ``pathlib.Path`` when reading,
+  writing, or appending benchmark files.
 * Bugfix: Remove the Linux version check, which was broken and no longer needed.
   Patch by Michael Greenberg.
 * Bugfix: Show loop counts such as 20000 as-is instead of reporting them
