@@ -16,6 +16,21 @@ class CLITests(unittest.TestCase):
         self.assertEqual(cli.format_result(bench),
                          'Mean +- std dev: 1.50 sec +- 0.50 sec')
 
+    def test_format_stats_with_different_loop_counts(self):
+        runs = [
+            pyperf.Run([1.0, 1.1, 1.2],
+                       metadata={'name': 'bench', 'loops': loops,
+                                 'inner_loops': 2},
+                       collect_metadata=False)
+            for loops in (3, 4)
+        ]
+        lines = []
+        cli.format_stats(pyperf.Benchmark(runs), lines)
+        self.assertIn(
+            'Loop iterations per value: 7.0 (average) '
+            '(3.5 outer-loops (average) x 2 inner-loops)',
+            lines)
+
     def test_format_result_calibration(self):
         run = pyperf.Run([], warmups=[(100, 1.0)],
                          metadata={'name': 'bench', 'loops': 100},
