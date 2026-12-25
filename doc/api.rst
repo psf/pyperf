@@ -11,7 +11,7 @@ See :ref:`API examples <examples>`.
 Functions
 ---------
 
-.. function:: add_runs(filename: str, result)
+.. function:: add_runs(filename, result)
 
    Append a :class:`Benchmark` or :class:`BenchmarkSuite` to an existing
    benchmark suite file, or create a new file.
@@ -173,7 +173,7 @@ Benchmark class
 
       Dump the benchmark as JSON into *file*.
 
-      *file* can be a filename, or a file object open for write.
+      *file* can be a filename, a path-like object, or a file object open for write.
 
       If *file* is a filename ending with ``.gz``, the file is compressed by
       gzip.
@@ -281,8 +281,8 @@ Benchmark class
 
       Load a benchmark from a JSON file which was created by :meth:`dump`.
 
-      *file* can be a filename, ``'-'`` string to load from :data:`sys.stdin`,
-      or a file object open to read.
+      *file* can be a filename, a path-like object, the ``'-'`` string to load
+      from :data:`sys.stdin`, or a file object open to read.
 
       Raise an exception if the file contains more than one benchmark.
 
@@ -399,7 +399,7 @@ BenchmarkSuite class
 
       Dump the benchmark suite as JSON into *file*.
 
-      *file* can be a filename, or a file object open for write.
+      *file* can be a filename, a path-like object, or a file object open for write.
 
       If *file* is a filename ending with ``.gz``, the file is compressed by
       gzip.
@@ -466,8 +466,8 @@ BenchmarkSuite class
       Load a benchmark suite from a JSON file which was created by
       :meth:`dump`.
 
-      *file* can be a filename, ``'-'`` string to load from :data:`sys.stdin`,
-      or a file object open to read.
+      *file* can be a filename, a path-like object, the ``'-'`` string to load
+      from :data:`sys.stdin`, or a file object open to read.
 
       See the :ref:`pyperf JSON format <json>`.
 

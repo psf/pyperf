@@ -782,9 +782,9 @@ class BenchmarkSuite:
         # Use lazy import to limit imports on 'import pyperf'
         import json
 
-        if isinstance(file, (bytes, str)):
+        if isinstance(file, (bytes, str, os.PathLike)):
             if file != '-':
-                filename = file
+                filename = os.fspath(file)
                 fp = cls._load_open(filename)
                 with fp:
                     data = json.load(fp)
@@ -849,8 +849,8 @@ class BenchmarkSuite:
             fp.write("\n")
             fp.flush()
 
-        if isinstance(file, (bytes, str)):
-            fp = self._dump_open(file, replace)
+        if isinstance(file, (bytes, str, os.PathLike)):
+            fp = self._dump_open(os.fspath(file), replace)
             with fp:
                 dump(data, fp, compact)
                 fp.close()

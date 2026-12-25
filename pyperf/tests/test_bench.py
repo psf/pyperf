@@ -2,6 +2,7 @@ import datetime
 import errno
 import gzip
 import unittest
+from pathlib import Path
 
 import pyperf
 from pyperf import tests
@@ -232,6 +233,41 @@ class BenchmarkTests(unittest.TestCase):
             bench2 = pyperf.Benchmark.load(tmp_name)
 
         self.check_benchmarks_equal(bench, bench2)
+
+    def test_dump_pathlike(self):
+        bench = self.create_dummy_benchmark()
+
+        for suffix in ('.json', '.json.gz'):
+            with (self.subTest(suffix=suffix),
+                  tests.temporary_file(suffix=suffix) as filename):
+                path = Path(filename)
+                bench.dump(path)
+                self.check_benchmarks_equal(bench, pyperf.Benchmark.load(filename))
+                with self.assertRaises(OSError) as cm:
+                    bench.dump(path)
+                self.assertEqual(cm.exception.errno, errno.EEXIST)
+
+    def test_load_pathlike(self):
+        bench = self.create_dummy_benchmark()
+
+        for suffix in ('.json', '.json.gz'):
+            with (self.subTest(suffix=suffix),
+                  tests.temporary_file(suffix=suffix) as filename):
+                bench.dump(filename)
+                suite = pyperf.BenchmarkSuite.load(Path(filename))
+                self.assertEqual(suite.filename, filename)
+                self.check_benchmarks_equal(bench, suite.get_benchmark(bench.get_name()))
+
+    def test_add_runs_pathlike(self):
+        bench = pyperf.Benchmark([create_run([1.0, 2.0])])
+        second = pyperf.Benchmark([create_run([3.0, 4.0])])
+
+        with tests.temporary_file(suffix='.json.gz') as filename:
+            path = Path(filename)
+            pyperf.add_runs(path, bench)
+            pyperf.add_runs(path, second)
+            self.assertEqual(pyperf.Benchmark.load(filename).get_values(),
+                             (1.0, 2.0, 3.0, 4.0))
 
     def test_add_runs(self):
         values1 = (1.0, 2.0, 3.0)
