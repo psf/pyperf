@@ -51,6 +51,5 @@ TODO
     - enhance hist_scipy.py to support more than one benchmark
     - https://docs.scipy.org/doc/scipy/reference/tutorial/stats.html
 
-* fix hist if benchmark only contains one value
 * Calibrate also number of warmups on CPython. Only do that once warmup
   calibration is reliable!

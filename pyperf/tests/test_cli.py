@@ -27,6 +27,17 @@ class CLITests(unittest.TestCase):
                          'Calibration: 100 loops')
         self.assertRaises(ValueError, bench.median)
 
+    def test_histogram_single_value(self):
+        for count in (1, 3):
+            with self.subTest(count=count):
+                run = pyperf.Run([0.0015] * count,
+                                 metadata={'name': 'bench'},
+                                 collect_metadata=False)
+                bench = pyperf.Benchmark([run])
+                lines = cli.format_histogram([(bench, None)])
+                self.assertEqual(len(lines), 1)
+                self.assertRegex(lines[0], rf'^1\.50 ms: {count} #+$')
+
 
 if __name__ == "__main__":
     unittest.main()
