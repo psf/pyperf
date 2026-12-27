@@ -353,7 +353,8 @@ def format_histogram(benchmarks, bins=20, extend=False, lines=None,
     all_max = max(all_values)
     value_k = float(all_max - all_min) / bins
     if not value_k:
-        value_k = 1.0
+        # Use the single positive value as the lower edge of bucket 1.
+        value_k = all_min
 
     def value_bucket(value):
         # round towards zero (ROUND_DOWN)
