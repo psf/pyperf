@@ -239,7 +239,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             [1,2]*1000: Mean +- std dev: [mult_list_py36] 3.70 us +- 0.05 us -> [mult_list_py37] 5.28 us +- 0.09 us: 1.42x slower
             [1,2,3]*1000: Mean +- std dev: [mult_list_py36] 4.61 us +- 0.13 us -> [mult_list_py37] 6.05 us +- 0.11 us: 1.31x slower
 
-            Geometric mean: 1.22x slower
+            Geometric mean: 1.225x slower
         """
         self.check_command(expected, 'compare_to', py36, py37)
 
@@ -252,7 +252,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             Faster (1):
             - [1]*1000: 2.13 us +- 0.06 us -> 2.09 us +- 0.04 us: 1.02x faster
 
-            Geometric mean: 1.22x slower
+            Geometric mean: 1.225x slower
         """
         self.check_command(expected, 'compare_to', "--group-by-speed", py36, py37)
 
@@ -264,7 +264,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
 
             Benchmark hidden because not significant (1): [1]*1000
 
-            Geometric mean: 1.09x faster
+            Geometric mean: 1.087x faster
         """
         self.check_command(expected, 'compare_to', "--group-by-speed", py36, py38)
 
@@ -292,8 +292,8 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             Geometric mean
             ==============
 
-            mult_list_py37: 1.22x slower
-            mult_list_py38: 1.09x faster
+            mult_list_py37: 1.225x slower
+            mult_list_py38: 1.087x faster
         """
         self.check_command(expected, 'compare_to', py36, py37, py38)
 
@@ -308,7 +308,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             +----------------+----------------+-----------------------+-----------------------+
             | [1,2,3]*1000   | 4.61 us        | 6.05 us: 1.31x slower | 4.17 us: 1.11x faster |
             +----------------+----------------+-----------------------+-----------------------+
-            | Geometric mean | (ref)          | 1.22x slower          | 1.09x faster          |
+            | Geometric mean | (ref)          | 1.225x slower         | 1.087x faster         |
             +----------------+----------------+-----------------------+-----------------------+
         """
         self.check_command(expected, 'compare_to', '--table', py36, py37, py38)
@@ -324,7 +324,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             +----------------+----------------+-----------------------+
             | [1,2]*1000     | 3.70 us        | 5.28 us: 1.42x slower |
             +----------------+----------------+-----------------------+
-            | Geometric mean | (ref)          | 1.22x slower          |
+            | Geometric mean | (ref)          | 1.225x slower         |
             +----------------+----------------+-----------------------+
         """
         self.check_command(expected, 'compare_to', '--table', "--group-by-speed", py36, py37)
@@ -341,7 +341,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             [1,2]*1000: Mean +- std dev: [mult_list_py36_tags] 3.70 us +- 0.05 us -> [mult_list_py37_tags] 5.28 us +- 0.09 us: 1.42x slower
             [1,2,3]*1000: Mean +- std dev: [mult_list_py36_tags] 4.61 us +- 0.13 us -> [mult_list_py37_tags] 6.05 us +- 0.11 us: 1.31x slower
 
-            Geometric mean: 1.37x slower
+            Geometric mean: 1.367x slower
 
             Benchmarks with tag 'foo':
             ==========================
@@ -349,7 +349,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             [1]*1000: Mean +- std dev: [mult_list_py36_tags] 2.13 us +- 0.06 us -> [mult_list_py37_tags] 2.09 us +- 0.04 us: 1.02x faster
             [1,2]*1000: Mean +- std dev: [mult_list_py36_tags] 3.70 us +- 0.05 us -> [mult_list_py37_tags] 5.28 us +- 0.09 us: 1.42x slower
 
-            Geometric mean: 1.18x slower
+            Geometric mean: 1.183x slower
 
             All benchmarks:
             ===============
@@ -358,7 +358,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             [1,2]*1000: Mean +- std dev: [mult_list_py36_tags] 3.70 us +- 0.05 us -> [mult_list_py37_tags] 5.28 us +- 0.09 us: 1.42x slower
             [1,2,3]*1000: Mean +- std dev: [mult_list_py36_tags] 4.61 us +- 0.13 us -> [mult_list_py37_tags] 6.05 us +- 0.11 us: 1.31x slower
 
-            Geometric mean: 1.22x slower
+            Geometric mean: 1.225x slower
         """
         self.check_command(expected, 'compare_to', py36, py37)
 
@@ -373,7 +373,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             +----------------+---------------------+-----------------------+
             | [1,2,3]*1000   | 4.61 us             | 6.05 us: 1.31x slower |
             +----------------+---------------------+-----------------------+
-            | Geometric mean | (ref)               | 1.37x slower          |
+            | Geometric mean | (ref)               | 1.367x slower         |
             +----------------+---------------------+-----------------------+
 
             Benchmarks with tag 'foo':
@@ -386,7 +386,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             +----------------+---------------------+-----------------------+
             | [1,2]*1000     | 3.70 us             | 5.28 us: 1.42x slower |
             +----------------+---------------------+-----------------------+
-            | Geometric mean | (ref)               | 1.18x slower          |
+            | Geometric mean | (ref)               | 1.183x slower         |
             +----------------+---------------------+-----------------------+
 
             All benchmarks:
@@ -401,7 +401,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             +----------------+---------------------+-----------------------+
             | [1,2,3]*1000   | 4.61 us             | 6.05 us: 1.31x slower |
             +----------------+---------------------+-----------------------+
-            | Geometric mean | (ref)               | 1.22x slower          |
+            | Geometric mean | (ref)               | 1.225x slower         |
             +----------------+---------------------+-----------------------+
         """
         self.check_command(expected, 'compare_to', '--table', py36, py37)
@@ -418,7 +418,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
 
             Benchmark hidden because not significant (1): [1]*1000
 
-            Geometric mean: 1.22x slower
+            Geometric mean: 1.225x slower
         """
         self.check_command(expected, 'compare_to', "--min-speed=10", py36, py37)
 
@@ -428,7 +428,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
 
             Benchmark hidden because not significant (2): [1]*1000, [1,2,3]*1000
 
-            Geometric mean: 1.22x slower
+            Geometric mean: 1.225x slower
         """
         self.check_command(expected, 'compare_to', "--min-speed=40", py36, py37)
 
@@ -441,7 +441,7 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             +----------------+----------------+-----------------------+-----------------------+
             | [1,2,3]*1000   | 4.61 us        | 6.05 us: 1.31x slower | 4.17 us: 1.11x faster |
             +----------------+----------------+-----------------------+-----------------------+
-            | Geometric mean | (ref)          | 1.22x slower          | 1.09x faster          |
+            | Geometric mean | (ref)          | 1.225x slower         | 1.087x faster         |
             +----------------+----------------+-----------------------+-----------------------+
 
             Benchmark hidden because not significant (1): [1]*1000

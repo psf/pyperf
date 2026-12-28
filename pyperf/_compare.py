@@ -35,18 +35,18 @@ def compute_normalized_mean(bench, ref):
     return bench_avg / ref_avg
 
 
-def format_normalized_mean(norm_mean):
+def format_normalized_mean(norm_mean, digits=2):
     if norm_mean == 1.0:
         return "no change"
     elif norm_mean < 1.0:
-        return "%.2fx faster" % (1.0 / norm_mean)
+        return "%.*fx faster" % (digits, 1.0 / norm_mean)
     else:
-        return "%.2fx slower" % norm_mean
+        return "%.*fx slower" % (digits, norm_mean)
 
 
 def format_geometric_mean(norm_means):
     geo_mean = geometric_mean(norm_means)
-    return format_normalized_mean(geo_mean)
+    return format_normalized_mean(geo_mean, digits=3)
 
 
 def get_tags_for_result(result):

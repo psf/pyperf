@@ -231,7 +231,7 @@ Render a table using ``--table`` option::
     +----------------+----------------+-----------------------+
     | [1,2,3]*1000   | 4.61 us        | 4.17 us: 1.11x faster |
     +----------------+----------------+-----------------------+
-    | Geometric mean | (ref)          | 1.09x faster          |
+    | Geometric mean | (ref)          | 1.087x faster         |
     +----------------+----------------+-----------------------+
 
     Benchmark hidden because not significant (1): [1]*1000

@@ -107,7 +107,7 @@ There's also:
     +----------------+----------------+-----------------------+-----------------------+
     | [1,2,3]*1000   | 4.61 us        | 6.05 us: 1.31x slower | 4.17 us: 1.11x faster |
     +----------------+----------------+-----------------------+-----------------------+
-    | Geometric mean | (ref)          | 1.22x slower          | 1.09x faster          |
+    | Geometric mean | (ref)          | 1.225x slower         | 1.087x faster         |
     +----------------+----------------+-----------------------+-----------------------+
 
 * ``pyperf system tune`` command to tune your system to run stable benchmarks.
