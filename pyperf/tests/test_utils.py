@@ -16,6 +16,22 @@ class TestClocks(unittest.TestCase):
 
 
 class TestStatistics(unittest.TestCase):
+    def test_probability_less_than(self):
+        func = utils.probability_less_than
+        self.assertEqual(func([1], [2]), 1.0)
+        self.assertEqual(func([2], [1]), 0.0)
+        self.assertEqual(func([1], [1]), 0.0)
+        self.assertEqual(func([1, 1], [1, 2]), 0.5)
+        # different numbers of values, not sorted:
+        # 5 pairs out of 6 are less, no tie
+        self.assertEqual(func([3, 1], [4, 2, 5]), 5 / 6)
+        self.assertEqual(func([4, 2, 5], [3, 1]), 1 / 6)
+
+        with self.assertRaises(ValueError):
+            func([], [1])
+        with self.assertRaises(ValueError):
+            func([1], [])
+
     def test_is_significant(self):
         # There's no particular significance to these values.
         DATA1 = [89.2, 78.2, 89.3, 88.3, 87.3, 90.1, 95.2, 94.3, 78.3, 89.3]

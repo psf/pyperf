@@ -1,5 +1,6 @@
 from pyperf._cli import display_title, format_result_value
-from pyperf._utils import is_significant, geometric_mean
+from pyperf._utils import (is_significant, geometric_mean,
+                           probability_less_than)
 
 
 def is_significant_benchs(bench1, bench2):
@@ -44,6 +45,19 @@ def format_normalized_mean(norm_mean):
         return "%.2fx slower" % norm_mean
 
 
+def format_probability(ref, bench):
+    ref_values = ref.get_values()
+    values = bench.get_values()
+    faster = probability_less_than(values, ref_values)
+    slower = probability_less_than(ref_values, values)
+    if faster > slower:
+        return "faster in %.1f%% of pairs" % (faster * 100)
+    elif faster < slower:
+        return "slower in %.1f%% of pairs" % (slower * 100)
+    else:
+        return "as often faster as slower"
+
+
 def format_geometric_mean(norm_means):
     geo_mean = geometric_mean(norm_means)
     return format_normalized_mean(geo_mean)
@@ -54,12 +68,13 @@ def get_tags_for_result(result):
 
 
 class CompareResult:
-    def __init__(self, ref, changed, min_speed=None):
+    def __init__(self, ref, changed, min_speed=None, show_probability=False):
         # CompareData object
         self.ref = ref
         # CompareData object
         self.changed = changed
         self._min_speed = min_speed
+        self._show_probability = show_probability
         self._significant = None
         self._t_score = None
         self._norm_mean = None
@@ -104,6 +119,13 @@ class CompareResult:
             self._compute_norm_mean()
         return self._norm_mean
 
+    def add_probability(self, text):
+        if not self._show_probability:
+            return text
+        probability = format_probability(self.ref.benchmark,
+                                         self.changed.benchmark)
+        return "%s (%s)" % (text, probability)
+
     def oneliner(self, verbose=True, show_name=True, check_significant=True):
         if check_significant and not self.significant:
             return "Not significant!"
@@ -123,7 +145,7 @@ class CompareResult:
             text = "%s -> %s" % (ref_text, chg_text)
 
         text = "%s: %s" % (text, format_normalized_mean(self.norm_mean))
-        return text
+        return self.add_probability(text)
 
     def format(self, verbose=True, show_name=True):
         text = self.oneliner(show_name=show_name, check_significant=False)
@@ -229,6 +251,7 @@ class CompareSuites:
         self.table = args.table
         self.table_format = args.table_format
         self.min_speed = args.min_speed
+        self.show_probability = args.show_probability
         self.group_by_speed = args.group_by_speed
         self.verbose = args.verbose
         self.quiet = args.quiet
@@ -262,7 +285,8 @@ class CompareSuites:
 
         for item in benchmarks[1:]:
             changed = CompareData(item.filename, item.benchmark)
-            result = CompareResult(ref, changed, min_speed)
+            result = CompareResult(ref, changed, min_speed,
+                                   self.show_probability)
             results.append(result)
 
         return results
@@ -305,6 +329,7 @@ class CompareSuites:
                         text = "%s: %s" % (bench.format_value(bench.mean()), text)
                 else:
                     text = "not significant"
+                text = result.add_probability(text)
                 significants.append(significant)
                 all_norm_means[index].append(result.norm_mean)
                 row.append(text)
