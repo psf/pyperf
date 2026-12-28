@@ -203,7 +203,7 @@ class Runner:
         parser.add_argument('--calibrate-loops', action="store_true",
                             help="calibrate the number of loops")
         parser.add_argument('--recalibrate-loops', action="store_true",
-                            help="recalibrate the the number of loops")
+                            help="recalibrate the number of loops")
         parser.add_argument('--calibrate-warmups', action="store_true",
                             help="calibrate the number of warmups")
         parser.add_argument('--recalibrate-warmups', action="store_true",
