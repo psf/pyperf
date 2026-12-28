@@ -146,7 +146,7 @@ Example 2 comparing two suites (Python 3.7 and Python 3.8) to a reference suite
     +----------------+----------------+-----------------------+-----------------------+
     | [1,2,3]*1000   | 4.61 us        | 6.05 us: 1.31x slower | 4.17 us: 1.11x faster |
     +----------------+----------------+-----------------------+-----------------------+
-    | Geometric mean | (ref)          | 1.22x slower          | 1.09x faster          |
+    | Geometric mean | (ref)          | 1.225x slower         | 1.087x faster         |
     +----------------+----------------+-----------------------+-----------------------+
 
 On this example, mult_list_py36 (Python 3.6) is the reference. According to

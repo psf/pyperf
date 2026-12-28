@@ -11,6 +11,8 @@ Version 2.12.0 (unreleased)
 * Bugfix: ``pyperf system`` no longer prints systemctl's "Unit
   irqbalance.service could not be found." message when irqbalance isn't
   installed. Patch by Michael Greenberg.
+* ``pyperf compare_to`` now displays the geometric mean with 3 digits after the
+  dot (``1.225x slower``).
 
 Version 2.11.0 (2026-11-08)
 ---------------------------
