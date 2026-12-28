@@ -1,3 +1,4 @@
+import bisect
 import contextlib
 import math
 import os
@@ -423,6 +424,19 @@ def geometric_mean(data):
     if not data:
         raise ValueError("empty data")
     return _geometric_mean(data)
+
+
+def probability_less_than(values1, values2):
+    """
+    Probability that a random value of values1 is less than a random value
+    of values2.
+    """
+    if not values1 or not values2:
+        raise ValueError("empty data")
+    values2 = sorted(values2)
+    count = sum(len(values2) - bisect.bisect_right(values2, value)
+                for value in values1)
+    return count / (len(values1) * len(values2))
 
 
 def merge_profile_stats(profiler, dst):

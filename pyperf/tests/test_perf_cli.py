@@ -211,6 +211,27 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
         self.assertEqual(stdout.rstrip(),
                          expected)
 
+    def test_compare_to_show_probability(self):
+        ref_result = self.create_bench((1.0, 1.5, 2.0),
+                                       metadata={'name': 'name'})
+        changed_result = self.create_bench((1.5, 2.0, 2.5),
+                                           metadata={'name': 'name'})
+
+        # changed is slower in 6 pairs out of 9, and faster in 1 pair
+        stdout = self.compare('compare_to', ref_result, changed_result,
+                              '-v', '--show-probability')
+        expected = ('Mean +- std dev: [ref] 1.50 sec +- 0.50 sec '
+                    '-> [changed] 2.00 sec +- 0.50 sec: 1.33x slower '
+                    '(slower in 66.7% of pairs)\n'
+                    'Not significant!')
+        self.assertEqual(stdout.rstrip(),
+                         expected)
+
+        # same values
+        stdout = self.compare('compare_to', ref_result, ref_result,
+                              '-v', '--show-probability')
+        self.assertIn('no change (as often faster as slower)', stdout)
+
     def test_compare_to_same(self):
         values = (1.0, 1.5, 2.0)
         ref_result = self.create_bench(values, metadata={'name': 'name'})
@@ -405,6 +426,39 @@ class TestPerfCLI(BaseTestCase, unittest.TestCase):
             +----------------+---------------------+-----------------------+
         """
         self.check_command(expected, 'compare_to', '--table', py36, py37)
+
+    def test_compare_to_cli_show_probability(self):
+        py36 = os.path.join(TESTDIR, 'mult_list_py36.json')
+        py37 = os.path.join(TESTDIR, 'mult_list_py37.json')
+        py38 = os.path.join(TESTDIR, 'mult_list_py38.json')
+
+        # 2 files grouped by speed
+        expected = """
+            Faster (2):
+            - [1,2]*1000: 3.70 us +- 0.05 us -> 3.18 us +- 0.08 us: 1.16x faster (faster in 100.0% of pairs)
+            - [1,2,3]*1000: 4.61 us +- 0.13 us -> 4.17 us +- 0.11 us: 1.11x faster (faster in 99.2% of pairs)
+
+            Benchmark hidden because not significant (1): [1]*1000
+
+            Geometric mean: 1.09x faster
+        """
+        self.check_command(expected, 'compare_to', '-G', '--show-probability', py36, py38)
+
+        # 3 files as table
+        expected = """
+            +----------------+----------------+---------------------------------------------------+---------------------------------------------------+
+            | Benchmark      | mult_list_py36 | mult_list_py37                                    | mult_list_py38                                    |
+            +================+================+===================================================+===================================================+
+            | [1]*1000       | 2.13 us        | 2.09 us: 1.02x faster (faster in 73.6% of pairs)  | not significant (slower in 60.8% of pairs)        |
+            +----------------+----------------+---------------------------------------------------+---------------------------------------------------+
+            | [1,2]*1000     | 3.70 us        | 5.28 us: 1.42x slower (slower in 100.0% of pairs) | 3.18 us: 1.16x faster (faster in 100.0% of pairs) |
+            +----------------+----------------+---------------------------------------------------+---------------------------------------------------+
+            | [1,2,3]*1000   | 4.61 us        | 6.05 us: 1.31x slower (slower in 100.0% of pairs) | 4.17 us: 1.11x faster (faster in 99.2% of pairs)  |
+            +----------------+----------------+---------------------------------------------------+---------------------------------------------------+
+            | Geometric mean | (ref)          | 1.22x slower                                      | 1.09x faster                                      |
+            +----------------+----------------+---------------------------------------------------+---------------------------------------------------+
+        """
+        self.check_command(expected, 'compare_to', '--table', '--show-probability', py36, py37, py38)
 
     def test_compare_to_cli_min_speed(self):
         py36 = os.path.join(TESTDIR, 'mult_list_py36.json')

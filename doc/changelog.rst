@@ -4,6 +4,8 @@ Changelog
 Version 2.12.0 (unreleased)
 ---------------------------
 
+* Feature: Add ``--show-probability`` option to the :ref:`compare_to command
+  <compare_to_cmd>` to show the probability of being faster (slower).
 * Bugfix: Remove the Linux version check, which was broken and no longer needed.
   Patch by Michael Greenberg.
 * Bugfix: Show loop counts such as 20000 as-is instead of reporting them

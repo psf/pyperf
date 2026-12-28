@@ -91,6 +91,7 @@ Compare benchmark suites, use the first file as the reference::
         [-v/--verbose] [-q/--quiet]
         [-G/--group-by-speed]
         [--min-speed=MIN_SPEED]
+        [--show-probability]
         [--table]
         [--table-format=rest|md]
         [-b NAME/--benchmark NAME]
@@ -101,6 +102,10 @@ Options:
 * ``--group-by-speed``: group results by "Slower", "Faster" and "Same speed"
 * ``--min-speed``: Absolute minimum of speed in percent to consider that a
   benchmark is significant (default: 0%)
+* ``--show-probability``: Show the probability of being faster (slower): compare
+  each value of the changed benchmark to each value of the reference benchmark,
+  and display in how many of these pairs the changed benchmark is faster
+  (slower), whichever is more frequent.
 * ``--table``: Render a table.
 * ``--table-format``: Table rendering format.
 * ``--benchmark NAME`` only displays the benchmark called ``NAME``. The option
@@ -111,6 +116,9 @@ Options:
 
 .. versionchanged:: 2.3
    The ``--table-format`` option now can designate format between reST and markdown.
+
+.. versionchanged:: 2.12
+   Added the ``--show-probability`` option.
 
 pyperf determines whether two samples differ significantly using a `Student's
 two-sample, two-tailed t-test
@@ -158,6 +166,17 @@ The geometric mean is a convenient index to summarize the 3 benchmark results
 of each suite as a single index which is normalized to the reference suite
 results. For example, mult_list_py37 is faster on one benchmark and slower on
 two others: according to the geometric mean, it is slower than the reference.
+
+Example 3 with the probability of being faster (slower)::
+
+    $ python3 -m pyperf compare_to --group-by-speed --show-probability mult_list_py36.json mult_list_py38.json
+    Faster (2):
+    - [1,2]*1000: 3.70 us +- 0.05 us -> 3.18 us +- 0.08 us: 1.16x faster (faster in 100.0% of pairs)
+    - [1,2,3]*1000: 4.61 us +- 0.13 us -> 4.17 us +- 0.11 us: 1.11x faster (faster in 99.2% of pairs)
+
+    Benchmark hidden because not significant (1): [1]*1000
+
+    Geometric mean: 1.09x faster
 
 See also the ``--compare-to`` :ref:`option of the Runner CLI <runner_cli>`.
 
