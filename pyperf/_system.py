@@ -696,9 +696,9 @@ class IRQAffinity(Operation):
 
         stdout = stdout.rstrip()
         state = stdout.split(' ', 1)[-1]
-        if state.startswith('stop'):
+        if state.startswith('stop') or 'is not running' in stdout:
             return False
-        elif state.startswith('start'):
+        elif state.startswith('start') or 'is running' in stdout:
             return True
         else:
             self.error("Unknown service state: %r" % stdout)

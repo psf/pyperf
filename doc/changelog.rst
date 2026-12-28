@@ -11,6 +11,8 @@ Version 2.12.0 (unreleased)
 * Bugfix: ``pyperf system`` no longer prints systemctl's "Unit
   irqbalance.service could not be found." message when irqbalance isn't
   installed. Patch by Michael Greenberg.
+* Bugfix: ``pyperf system`` now recognizes the irqbalance status reported by
+  Debian and Ubuntu init scripts when systemd is not used, such as on WSL.
 
 Version 2.11.0 (2026-11-08)
 ---------------------------
